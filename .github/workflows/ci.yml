@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      neo4j:
+        image: neo4j:5-community
+        env:
+          NEO4J_AUTH: neo4j/ci-password-123
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p ci-password-123 'RETURN 1'"
+          --health-interval 5s
+          --health-timeout 10s
+          --health-retries 20
+    env:
+      NODE_ENV: test
+      LOG_LEVEL: silent
+      NEO4J_URI: neo4j://localhost:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ci-password-123
+      # Community edition has a single user database, so CI uses the default one.
+      NEO4J_DATABASE: neo4j
+      CORS_ORIGIN: http://localhost:4200
+      API_KEY: ci-api-key-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format
+      - run: npm run typecheck
+      - run: npm run codegen:check
+      - run: npm run build
+      - run: npm run test:unit
+      - run: npm run test:integration
+        env:
+          ALLOW_TEST_DATABASE: neo4j

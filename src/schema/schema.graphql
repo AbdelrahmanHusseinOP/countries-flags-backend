@@ -1,0 +1,81 @@
+type Query {
+  "All countries sorted by name, optionally filtered. Capped at the server's MAX_COUNTRIES."
+  countries(filter: CountryFilter): [Country!]!
+  "Looks a country up by its ISO 3166-1 alpha-2 code (case-insensitive). Null when unknown."
+  country(code: ID!): Country
+  "All continents sorted by name."
+  continents: [Continent!]!
+  "All languages sorted by name. Used by the CMS to pick a country's languages."
+  languages: [Language!]!
+}
+
+"Mutations require a valid API key in the x-api-key header."
+type Mutation {
+  createCountry(input: CreateCountryInput!): Country!
+  "Omitted fields are unchanged. null clears capital or currency and is rejected for required fields."
+  updateCountry(code: ID!, input: UpdateCountryInput!): Country!
+  "Removes the country and its relationships. Continents and languages are never deleted."
+  deleteCountry(code: ID!): Boolean!
+}
+
+input CreateCountryInput {
+  "Two uppercase letters, e.g. DE. Lowercase input is uppercased."
+  code: ID!
+  name: String!
+  native: String!
+  "Null when the country has no capital (e.g. Antarctica)."
+  capital: String
+  emoji: String!
+  "Comma-separated ISO 4217 codes, e.g. USD,USN. Null when the country has no currency."
+  currency: String
+  "Comma-separated calling codes without +, e.g. 1809,1829."
+  phone: String!
+  continentCode: ID!
+  languageCodes: [ID!]!
+}
+
+input UpdateCountryInput {
+  name: String
+  native: String
+  capital: String
+  emoji: String
+  currency: String
+  phone: String
+  continentCode: ID
+  "Replaces the whole set of languages when provided."
+  languageCodes: [ID!]
+}
+
+input CountryFilter {
+  "Case-insensitive substring match on the country name."
+  name: String
+  "Continent code, e.g. EU (case-insensitive)."
+  continentCode: String
+}
+
+type Country {
+  code: ID!
+  name: String!
+  native: String!
+  "Null when the country has no capital (e.g. Antarctica)."
+  capital: String
+  emoji: String!
+  "Comma-separated ISO 4217 codes. Null when the country has no currency (e.g. Antarctica)."
+  currency: String
+  "Comma-separated calling codes without +. Every country in the dataset has one (Antarctica is 672)."
+  phone: String!
+  continent: Continent!
+  languages: [Language!]!
+}
+
+type Continent {
+  code: ID!
+  name: String!
+  countries: [Country!]!
+}
+
+type Language {
+  code: ID!
+  name: String!
+  countries: [Country!]!
+}

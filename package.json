@@ -1,0 +1,55 @@
+{
+  "name": "countries-flags-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Countries GraphQL API backed by Neo4j (Apollo Server, hand-written Cypher, GraphQL Code Generator).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "node --env-file-if-exists=.env dist/src/index.js",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-schema.mjs",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "codegen:check": "npm run codegen && git diff --exit-code -- src/generated",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write ."
+  },
+  "dependencies": {
+    "@apollo/server": "^6.0.1",
+    "@as-integrations/express5": "^2.0.0",
+    "cors": "^2.8.6",
+    "countries-list": "^3.4.1",
+    "dataloader": "^2.2.3",
+    "express": "^5.3.0",
+    "graphql": "^17.1.0",
+    "graphql-depth-limit": "^1.1.0",
+    "neo4j-driver": "^6.3.2",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-codegen/typescript": "^7.0.2",
+    "@graphql-codegen/typescript-resolvers": "^7.0.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/graphql-depth-limit": "^1.1.6",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "pino-pretty": "^13.2.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
